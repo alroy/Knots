@@ -32,39 +32,7 @@ This guide will help you set up Google OAuth authentication for your Knots app w
 
 ## Step 3: Update Database Schema
 
-Run the following SQL in your Supabase SQL Editor to add the `user_id` column to the tasks table:
-
-```sql
--- Add user_id column to tasks table
-ALTER TABLE tasks
-ADD COLUMN user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE;
-
--- Create index for better query performance
-CREATE INDEX idx_tasks_user_id ON tasks(user_id);
-
--- Enable Row Level Security (RLS)
-ALTER TABLE tasks ENABLE ROW LEVEL SECURITY;
-
--- Create policy: Users can only see their own tasks
-CREATE POLICY "Users can view their own tasks"
-ON tasks FOR SELECT
-USING (auth.uid() = user_id);
-
--- Create policy: Users can only insert their own tasks
-CREATE POLICY "Users can insert their own tasks"
-ON tasks FOR INSERT
-WITH CHECK (auth.uid() = user_id);
-
--- Create policy: Users can only update their own tasks
-CREATE POLICY "Users can update their own tasks"
-ON tasks FOR UPDATE
-USING (auth.uid() = user_id);
-
--- Create policy: Users can only delete their own tasks
-CREATE POLICY "Users can delete their own tasks"
-ON tasks FOR DELETE
-USING (auth.uid() = user_id);
-```
+Paste the contents of `supabase/schema.sql` into your Supabase SQL Editor and run it. It creates all tables with a `user_id` column, Row Level Security policies so users only see their own data, and the trigger that creates a profile for each new user.
 
 ## Step 4: Set Environment Variables
 
@@ -132,7 +100,7 @@ If deploying to Vercel:
 - Verify the email matches exactly: `gil.alroy@gmail.com`
 
 ### Issue: Can't see tasks after signing in
-- Run the database migration SQL (Step 3)
+- Run `supabase/schema.sql` (Step 3)
 - Check that RLS policies are created correctly
 - Verify the user_id column exists in the tasks table
 

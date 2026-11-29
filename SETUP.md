@@ -31,48 +31,11 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-actual-anon-key-here
 ANTHROPIC_API_KEY=your-anthropic-api-key-here
 ```
 
-### 3. Create Tasks Table in Supabase
+### 3. Create the Database Schema in Supabase
 
 Go to your Supabase project → **SQL Editor** → **New query**
 
-Paste and run this SQL:
-
-```sql
--- Create tasks table
-create table tasks (
-  id uuid primary key default gen_random_uuid(),
-  title text not null,
-  description text,
-  status text default 'active',
-  priority text default 'medium',
-  created_at timestamp default now(),
-  completed_at timestamp,
-  user_id uuid references auth.users
-);
-
--- Enable Row Level Security
-alter table tasks enable row level security;
-
--- Create policy: Users can only see their own tasks
-create policy "Users can view their own tasks"
-  on tasks for select
-  using (auth.uid() = user_id);
-
--- Create policy: Users can insert their own tasks
-create policy "Users can insert their own tasks"
-  on tasks for insert
-  with check (auth.uid() = user_id);
-
--- Create policy: Users can update their own tasks
-create policy "Users can update their own tasks"
-  on tasks for update
-  using (auth.uid() = user_id);
-
--- Create policy: Users can delete their own tasks
-create policy "Users can delete their own tasks"
-  on tasks for delete
-  using (auth.uid() = user_id);
-```
+Paste the contents of `supabase/schema.sql` and run it. It creates all tables, Row Level Security policies, triggers and Realtime settings.
 
 ---
 

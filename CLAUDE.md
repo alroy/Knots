@@ -32,10 +32,7 @@ Table: `tasks`
 
 **Unique constraint:** `(user_id, source_type, source_id)` prevents duplicate tasks from same source.
 
-**Required migrations:**
-- `supabase-migration-cross-tab-sync.sql` - Position column and REPLICA IDENTITY FULL
-- `supabase-migration-task-provenance.sql` - Source tracking columns
-- `supabase-migration-user-approval.sql` - User approval column and auto-approve trigger
+**Schema file:** `supabase/schema.sql` is the full schema for all tables (tasks, goals, backlog, people, user_profile, action_items, sync_state, monday_connections, feedback, churn_insights), including RLS policies, triggers and Realtime settings. It is a snapshot of production. When you change the production schema, update this file in the same PR. The old `supabase-migration-*.sql` files were removed; they are in git history.
 
 ## Design System
 

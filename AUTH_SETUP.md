@@ -1,17 +1,13 @@
 # Authentication Setup Instructions
 
-## 1. Run Database Migration
+## 1. Set Up the Database
 
 1. Go to your Supabase project dashboard
 2. Navigate to the SQL Editor
-3. Copy and paste the contents of `supabase-migration.sql`
-4. Run the migration
+3. Copy and paste the contents of `supabase/schema.sql`
+4. Run it
 
-This will:
-- Add `user_id` column to the `tasks` table
-- Enable Row Level Security (RLS)
-- Create policies so users can only see their own tasks
-- Set up automatic user_id assignment
+This creates all tables with Row Level Security, so users can only see their own data, and the trigger that creates a profile for each new user.
 
 ## 2. Configure Authentication Providers
 
@@ -64,7 +60,7 @@ Once authentication is working locally:
 ## Troubleshooting
 
 ### "User not found" or similar errors
-- Make sure you've run the database migration
+- Make sure you've run `supabase/schema.sql`
 - Check that RLS policies are enabled in Supabase
 
 ### OAuth redirect errors
