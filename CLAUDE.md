@@ -20,7 +20,7 @@ Table: `tasks`
 - `title` (text)
 - `description` (text, nullable)
 - `status` ('active' | 'completed')
-- `position` (integer) - For persistent ordering, 0 = top
+- `position` (integer) - Set to 0 on insert. Not used for display: the Inbox sorts tasks by `created_at`. No trigger shifts other tasks' positions (goals and backlog do have one).
 - `created_at` (timestamp)
 - `completed_at` (timestamp, nullable)
 - `source_type` (text, nullable) - Source of task (e.g., 'slack')
@@ -181,7 +181,7 @@ NEXT_PUBLIC_SITE_URL=https://app.knots.bot  # Site URL for auth redirects
 - ✅ All CSS variables defined for card styling
 - ✅ Unit tests for cross-tab sync state updates
 - ✅ Task timestamps with relative time display
-- ✅ New tasks appear first in list (position 0)
+- ✅ New tasks appear first in the Inbox (sorted newest first by `created_at`)
 - ✅ Task deduplication based on source_id
 - ✅ Provenance row on task cards for Slack/Granola/Gmail/Notetaker sources
 - ✅ Snooze exit animation (slide-out-to-right) in Tasks tab
@@ -235,7 +235,7 @@ When a task is snoozed to backlog and later moved back, the original `created_at
 - Button component supports size prop for different variants
 - Focus states use 1px ring with 20% opacity
 - Cards use accent-hover and accent-subtle variables for states
-- New tasks always appear at top of list (position 0), database trigger handles position shifting
+- New tasks are inserted with position 0 and appear at the top of the Inbox because it sorts by `created_at` (newest first by default). There is no database trigger that shifts task positions, and the client does not persist shifted positions. `components/tabs/tasks-tab.tsx`, which sorted by position, is not rendered anywhere.
 - Monday.com is the sole external source for task ingestion (Slack app removed)
 
 ## Testing
