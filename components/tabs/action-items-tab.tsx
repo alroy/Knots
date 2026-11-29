@@ -669,7 +669,8 @@ export function ActionItemsTab({ contentColumnRef, isActive }: ActionItemsTabPro
     } else {
       setItems(prev => prev.map(i => i.id === id ? { ...i, status: 'active' } : i))
       try {
-        const { error } = await supabase.from('tasks').update({ status: 'active', resolved_at: null }).eq('id', id)
+        // tasks has completed_at, not resolved_at (resolved_at is a backlog column)
+        const { error } = await supabase.from('tasks').update({ status: 'active', completed_at: null }).eq('id', id)
         if (error) throw error
         return true
       } catch (err) {

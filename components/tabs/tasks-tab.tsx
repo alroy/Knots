@@ -350,7 +350,8 @@ export function TasksTab({ contentColumnRef }: TasksTabProps) {
     // Optimistic update
     setKnots((prev) => prev.map((k) => k.id === id ? { ...k, status: 'active' as const } : k))
     try {
-      const { error } = await supabase.from('tasks').update({ status: 'active', resolved_at: null }).eq('id', id)
+      // tasks has completed_at, not resolved_at (resolved_at is a backlog column)
+      const { error } = await supabase.from('tasks').update({ status: 'active', completed_at: null }).eq('id', id)
       if (error) throw error
       return true
     } catch (err) {
