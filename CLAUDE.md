@@ -2,7 +2,7 @@
 
 
 ## Project Overview
-This is a Next.js 14 to-do app called "Knots" with Supabase database integration, drag-and-drop functionality, and a refined design system using oklch color space.
+This is a Next.js 14 to-do app called "Knots" with Supabase database integration and a refined design system using oklch color space.
 
 **Live URL:** https://app.knots.bot/
 **Repository:** https://github.com/alroy/To-Do
@@ -11,7 +11,6 @@ This is a Next.js 14 to-do app called "Knots" with Supabase database integration
 - **Framework:** Next.js 14 (App Router, TypeScript)
 - **Database:** Supabase (PostgreSQL)
 - **Styling:** Tailwind CSS with custom oklch color palette
-- **Drag-and-Drop:** @dnd-kit libraries
 - **Deployment:** Vercel (auto-deploys from main branch)
 
 ## Database Schema (Supabase)
@@ -55,14 +54,20 @@ System fonts for optimal native appearance:
 ## Key Components
 
 ### `/app/page.tsx`
-Main page with Supabase integration:
-- Loads knots from database on mount
-- Implements CRUD operations with optimistic updates
-- Error rollback on database failures
-- Drag-and-drop reordering
-- Real-time sync via Supabase Realtime (changes appear instantly across devices)
-- Hamburger menu at top-right for user profile/sign out
-- KnotForm FAB at bottom-right for adding new tasks
+Main page:
+- Sends new users through onboarding (`components/onboarding.tsx`)
+- Renders five tabs, switched by the bottom tab bar (`components/tab-bar.tsx`): Inbox, Goals, People, Backlog and Me
+- Keeps the active tab in the `?tab=` URL parameter
+
+### `/components/tabs/action-items-tab.tsx`
+The Inbox. Shows open rows from `action_items` (Monday.com sync) and `tasks` in one list:
+- Sorted by `created_at`, newest first by default, with a toggle for oldest first
+- Search box and a manual Monday.com sync button
+- Drops action items that duplicate a task (same title or source URL)
+- Done, snooze, convert to goal and delete actions on each card
+- Optimistic updates with rollback on database errors
+- Real-time sync via Supabase Realtime on `action_items`, `tasks` and `goals`
+- KnotForm FAB for adding tasks; saving an edited action item promotes it to a task
 
 ### `/components/knot-form.tsx`
 Floating Action Button (FAB) with modal form:
@@ -77,12 +82,6 @@ Google OAuth sign-in page:
 - Single "Sign in with Google" button with Google icon
 - Error display for failed sign-in attempts
 - Integration logos footer (Slack, Granola, Gmail, Monday.com)
-
-### `/components/sortable-knot-list.tsx`
-Drag-and-drop list using @dnd-kit:
-- SortableContext for reordering
-- Handles drag events and animations
-- Integrates with knot card components
 
 ### `/components/ui/`
 Reusable UI components:
@@ -171,26 +170,22 @@ NEXT_PUBLIC_SITE_URL=https://app.knots.bot  # Site URL for auth redirects
 
 ## Current State
 - ✅ Supabase integration complete (CRUD operations)
-- ✅ Real-time sync across devices via Supabase Realtime (create, update, delete, reorder)
-- ✅ Cross-tab sync for all operations including reorder
+- ✅ Real-time sync across devices and tabs via Supabase Realtime (create, update, delete)
 - ✅ KnotForm as FAB with modal overlay
-- ✅ Hamburger menu with slide-out drawer for user profile
-- ✅ Drag-and-drop functionality with persistent ordering
+- ✅ Bottom tab bar: Inbox, Goals, People, Backlog, Me
 - ✅ Refined oklch color palette with hover states
 - ✅ Optimistic UI updates with error handling
 - ✅ All CSS variables defined for card styling
-- ✅ Unit tests for cross-tab sync state updates
 - ✅ Task timestamps with relative time display
 - ✅ New tasks appear first in the Inbox (sorted newest first by `created_at`)
 - ✅ Task deduplication based on source_id
 - ✅ Provenance row on task cards for Slack/Granola/Gmail/Notetaker sources
-- ✅ Snooze exit animation (slide-out-to-right) in Tasks tab
+- ✅ Snooze exit animation (slide-out-to-right) in the Inbox
 - ✅ Move-to-tasks exit animation (slide-out-to-left) in Backlog tab
-- ✅ Entrance animation (slide-in-from-right) for tasks arriving from backlog
 - ✅ Goal completion reorder animation (fade-out, reorder, fade-in)
 - ✅ Timestamp preservation across snooze/unsnoozed round-trips
 - ✅ Goals tab: byline (timestamp + linked tasks) on its own line below title
-- ✅ Backlog cards do not show snooze CTA (snooze only in Tasks tab)
+- ✅ Backlog cards do not show snooze CTA (snooze only in the Inbox)
 - ✅ Monday.com integration with shared API key (env var) and per-user Board ID
 - ✅ Onboarding flow: profile setup → Monday board connection
 - ✅ Morning Brief removed (no longer part of UI)
@@ -200,16 +195,15 @@ NEXT_PUBLIC_SITE_URL=https://app.knots.bot  # Site URL for auth redirects
 
 All animations use `tw-animate-css` (imported in `globals.css`). Duration is 300ms unless noted.
 
-### Snooze (Tasks → Backlog)
-- **Exit:** Card plays `animate-out fade-out slide-out-to-right` (300ms, `fill-mode-forwards`), then is removed from the tasks list and inserted into the backlog table with `snoozed_until`.
-- **State:** `snoozingId` in `tasks-tab.tsx` → passed to `SortableKnotList` → `KnotCard.isSnoozing`.
-- Snooze icon (Clock) with quick-pick menu (Tomorrow, 3 days, Next week, 2 weeks) is only shown in the **Tasks tab**. Backlog cards do **not** have a snooze CTA.
+### Snooze (Inbox → Backlog)
+- **Exit:** Card plays `animate-out fade-out slide-out-to-right` (300ms, `fill-mode-forwards`), then is removed from the Inbox and inserted into the backlog table with `snoozed_until`. A task is deleted from `tasks`; an action item is set to `dismissed` so the Monday.com sync does not bring it back.
+- **State:** `exitingId` in `action-items-tab.tsx` → `InboxCard.isExiting`.
+- Snooze icon (Clock) with quick-pick menu (Tomorrow, In 3 days, Next week, In 2 weeks) is only shown in the **Inbox**. Backlog cards do **not** have a snooze CTA.
 
-### Move to Tasks (Backlog → Tasks)
+### Move to Tasks (Backlog → Inbox)
 - **Exit (backlog side):** Card plays `animate-out fade-out slide-out-to-left` (300ms, `fill-mode-forwards`), then is removed and inserted into the tasks table.
 - **State:** `movingToTasksId` in `backlog-tab.tsx` → `BacklogCard.isMovingToTasks`.
-- **Entrance (tasks side):** The new task arrives via Supabase Realtime INSERT. It plays `animate-in fade-in slide-in-from-right` (300ms).
-- **State:** `enteringId` in `tasks-tab.tsx` → `SortableKnotList` → `KnotCard.isEntering`. Cleared after 400ms.
+- **Inbox side:** The Realtime INSERT on `tasks` makes the Inbox reload, and the new card gets the default fade-in.
 
 ### Timestamp Preservation
 When a task is snoozed to backlog and later moved back, the original `created_at` is preserved through both hops so the task shows its original timestamp (e.g., "yesterday"), not "just now".
@@ -220,28 +214,24 @@ When a task is snoozed to backlog and later moved back, the original `created_at
 - **State:** `reorderingId` and `settledId` in `goals-tab.tsx` → `GoalCard.isReordering` / `GoalCard.isSettling`.
 
 ### Task Completion
-- Card shows completed state for 1.2s, then plays `slide-out-to-right` exit animation (reuses `snoozingId`), removed from tasks, inserted into backlog as resolved.
+- Marking an Inbox item done inserts it into backlog as resolved and plays the same `slide-out-to-right` exit (`exitingId`). After 300ms the task is deleted from `tasks`, or the action item is set to `done`.
 
 ### General Card Entrance
-- All task cards (non-snoozing, non-entering) get a default `animate-in fade-in duration-300` on mount.
+- Inbox cards that are not exiting get a default `animate-in fade-in duration-300` on mount.
 
 ## Important Notes
 - Always use optimistic updates for better UX
 - Include error rollback on database failures
 - Real-time sync uses Supabase Realtime subscriptions (listens to INSERT, UPDATE, DELETE)
-- Cross-tab sync works by persisting position to database and receiving UPDATE events
 - REPLICA IDENTITY FULL is required for DELETE events to include user_id for filtering
 - Maintain oklch color consistency across components
 - Button component supports size prop for different variants
 - Focus states use 1px ring with 20% opacity
 - Cards use accent-hover and accent-subtle variables for states
-- New tasks are inserted with position 0 and appear at the top of the Inbox because it sorts by `created_at` (newest first by default). There is no database trigger that shifts task positions, and the client does not persist shifted positions. `components/tabs/tasks-tab.tsx`, which sorted by position, is not rendered anywhere.
+- New tasks are inserted with position 0 and appear at the top of the Inbox because it sorts by `created_at` (newest first by default). There is no database trigger that shifts task positions, and nothing uses `tasks.position` to order what users see.
 - Monday.com is the sole external source for task ingestion (Slack app removed)
 
 ## Testing
 Run tests with: `npm test`
-Tests include:
-- Cross-tab sync state updates for INSERT, UPDATE, DELETE events
-- Reorder operations and position management
-- Rapid sequential operations handling
+Tests cover the Safari/iOS PWA visibility fix in `hooks/use-safari-pwa-fix.ts` (`tests/safari-pwa-fix.test.ts`).
 # trigger

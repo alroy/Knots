@@ -1,6 +1,6 @@
 # Knots — To-Do App
 
-Knots is a task management app built with Next.js and Supabase. It features drag-and-drop reordering, real-time sync across devices, Google sign-in with admin approval for new users, a backlog with snooze, goals tracking, and Monday.com integration for task ingestion.
+Knots is a task management app built with Next.js and Supabase. It features an Inbox that combines your own tasks with Monday.com action items, real-time sync across devices, Google sign-in with admin approval for new users, a backlog with snooze, goals tracking, and Monday.com integration for task ingestion.
 
 **Live:** https://app.knots.bot/
 
@@ -13,7 +13,6 @@ Knots explores a more structured approach to personal task management: combining
 - **Framework:** Next.js 14 (App Router, TypeScript)
 - **Database:** Supabase (PostgreSQL with Row Level Security)
 - **Styling:** Tailwind CSS with custom oklch color palette
-- **Drag-and-Drop:** @dnd-kit
 - **Deployment:** Vercel
 
 ## Prerequisites
